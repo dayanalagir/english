@@ -33,8 +33,8 @@ const Pals = {
   line(k){ if (k==="parrot") return ""; const m = this.mood(k), p = PALS[k]; return Care.any(m===3 ? p.ok : m===2 ? p.low : p.sad); },
   worst(){ return [...this.keys].sort((a,b)=>this.level(a)-this.level(b))[0]; },
   gain(){ for (const n of ["food","water","fuel"]) S.sup[n]++; save(); },
-  /* Повторение и занятие на 3 минуты: одна порция в день тому, кому нужнее */
-  small(){ const t = today(); if (t.sup) return ""; t.sup = 1; const k = this.worst(), n = PALS[k].need; S.sup[n]++; save(); return `И ${this.RU[n][1]}: ${this.name(k)} ждёт`; },
+  /* Порции дают только уроки. Когда курс пройден целиком, раз в день порцию даёт повторение */
+  small(){ const t = today(); if (nextLesson() || t.sup) return ""; t.sup = 1; const k = this.worst(), n = PALS[k].need; S.sup[n]++; save(); return `И ${this.RU[n][1]}: ${this.name(k)} ждёт`; },
   feed(k){ const n = PALS[k].need, p = this.st(k);
     if (S.sup[n]<1) return { no:1, t:`${PALS[k].stock}: пока пусто. Пройдите урок, и появится новая порция.` };
     if (this.level(k)>90) return { no:1, t:"Спасибо, мне пока хватает! Оставим на потом." };
@@ -43,8 +43,8 @@ const Pals = {
   pic(k, good){ return k==="dog" ? `<img src="${this.photo(good)}" alt="Арчи" width="96" height="96">` : k==="ficus" ? `<svg viewBox="-75 -205 150 212" aria-hidden="true">${ART.ficus(this.mood(k))}</svg>` : k==="parrot" ? `<svg viewBox="-26 -42 56 76" aria-hidden="true">${ART.parrot()}</svg>` : k==="car" ? `<svg viewBox="-4 -40 212 132" aria-hidden="true">${ART.car(this.mood(k),S.set.car)}</svg>` : `<svg viewBox="-10 -10 270 160" aria-hidden="true">${ART.sofa(1,S.set.sofa)}</svg>`; },
   meter(k){ const v = Math.round(this.level(k)); return `<div class="meter" role="img" aria-label="Запас ${v}%"><b class="m${this.mood(k)}" style="width:${Math.max(4,v)}%"></b></div>`; },
   strip(){ const can = this.keys.some(k=>S.sup[PALS[k].need]>0 && this.level(k)<=90);
-    return `<button class="card pals" data-tab="cab"><b>${can?"Друзей можно покормить":"Друзья ждут вас"}</b><span class="palrow">${this.keys.map(k=>`<span><i class="pic">${this.pic(k)}</i>${this.meter(k)}<span class="small">${esc(k==="ficus"?"Бенжамин":this.name(k))}</span></span>`).join("")}</span></button>`; },
-  cards(){ return `<div class="palcards">${this.keys.map(k=>`<div class="palcard"><i class="pic">${this.pic(k)}</i><div><b>${esc(this.name(k))}</b> <span class="small soft">${esc(this.word(k))}</span>${this.meter(k)}</div><button class="btn ${S.sup[PALS[k].need]?"main":""}" data-act="feed" data-k="${k}">${PALS[k].act}<span class="cnt">${S.sup[PALS[k].need]}</span></button></div>`).join("")}</div>`; },
+    return `<button class="card pals" data-tab="cab"><b>${can?"Друзей можно покормить":"Друзья ждут нового урока"}</b><span class="palrow">${this.keys.map(k=>`<span><i class="pic">${this.pic(k)}</i>${this.meter(k)}<span class="small">${esc(k==="ficus"?"Бенжамин":this.name(k))}</span></span>`).join("")}</span></button>`; },
+  cards(){ return `<div class="palcards">${this.keys.map(k=>`<div class="palcard"><i class="pic">${this.pic(k)}</i><div><b>${esc(this.name(k))}</b> <span class="small soft">${esc(this.word(k))}</span>${this.meter(k)}</div>${S.sup[PALS[k].need]?`<button class="btn main" data-act="feed" data-k="${k}">${PALS[k].act}<span class="cnt">${S.sup[PALS[k].need]}</span></button>`:`<button class="btn" data-act="sit">${nextLesson()?"Нужен урок":"К повторению"}</button>`}</div>`).join("")}</div>`; },
   /* Попугай говорит примерами из уже пройденных уроков */
   parrot(){ const ls=LESSONS.filter(l=>lesDone(l.id)), w=Care.any((ls.length?ls:[LESSONS[0]]).flatMap(l=>l.words)); return { en:[w[3],w[4]] }; },
   talk(k, text){ if (k==="parrot") { const p=this.parrot(); say(p.en[0]); return `<i class="pic">${this.pic(k)}</i><div><b>Попугай-полиглот</b><p>Повторяйте за мной!</p><div class="row">${sayBtn(p.en[0])}<span lang="en">${esc(p.en[0])}<br><span class="small soft" lang="ru">${esc(p.en[1])}</span></span></div></div>`; }
