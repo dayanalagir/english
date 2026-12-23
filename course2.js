@@ -146,7 +146,7 @@ window.COURSE.push(
  txt:{ttl:"An email to Tom", s:[["Dear Tom,","Уважаемый Том,"],["Thank you for your email.","Спасибо за ваше письмо."],["I am busy today, but I can meet you tomorrow.","Сегодня я занята, но могу встретиться с вами завтра."],["Can you come to my office at three o'clock?","Можете прийти ко мне в офис в три часа?"],["We have tea and cake.","У нас есть чай и торт."],["Best regards, Zhanetta","С уважением, Жанетта"]], q:[["Когда встреча?",["Завтра в три","Сегодня в три","В пятницу"]],["Где встреча?",["В офисе Жанетты","В кафе","По телефону"]]]},
  wr:{tr:[["Спасибо за ваше письмо.",["Thank you for your email","Thank you for your letter"]],["Можно поговорить с Анной?",["Can I speak to Anna","May I speak to Anna","Can I speak with Anna"]]], free:"Напишите письмо коллеге: поблагодарите, предложите встречу завтра, попрощайтесь.", must:["dear","regards"], min:3, model:"Dear Anna,\nThank you for your email. I am busy today. Can we meet tomorrow at ten o'clock?\nBest regards,\nZhanetta"},
  sp:{p:"Оставьте голосовое сообщение на английском.", cues:["Hello, this is…","I am busy today.","Can you call me tomorrow at…?","Thank you. Goodbye!"], model:"Hello, this is Zhanetta. I am busy today. Can you call me tomorrow at ten o'clock? Thank you. Goodbye!"},
- vid:[["a2e6b2e2b2ae5118d58a2491dec8a4c0","Учим язык через простые диалоги","13 мин"]]}
+ vid:[]}
 ]},
 
 { id:7, title:"В городе", sub:"Места, покупки, дорога", lessons:[

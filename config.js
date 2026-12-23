@@ -4,7 +4,9 @@ window.CONFIG = {
   studentEn: "Zhanetta",
   teacher: "Даяна",
 
-  telegram: "",                       // ваш логин в Telegram без @, например "dayana". Тогда кнопка откроет сразу ваш чат
+  telegram: "hanzriguasha",                       // ваш логин в Telegram без @, например "dayana". Тогда кнопка откроет сразу ваш чат
+
+  mwKey: "",                          // бесплатный ключ Merriam-Webster (Learner's Dictionary), как получить: README, раздел 5
 
   goalPerWeek: 3,                     // сколько дней занятий в неделю считаем целью
   minutes: 15,                        // длина одного занятия
