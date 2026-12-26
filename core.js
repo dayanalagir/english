@@ -7,10 +7,16 @@ const lessonById = id => LESSONS.find(l => l.id === +id);
 const dayKey = (d=new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const addDays = (n, from=new Date()) => { const d = new Date(from); d.setHours(12,0,0,0); d.setDate(d.getDate()+n); return dayKey(d); };
 const ruDate = k => { const [y,m,d] = k.slice(0,10).split("-"); return `${+d} ${["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"][m-1]}`; };
-const lesName = id => { const l = lessonById(id); return l ? `Урок ${l.id}` : examName(String(id)); };
+const lesName = id => { if (id==="lab") return "Мастерская"; const l = lessonById(id); return l ? `Урок ${l.id}` : examName(String(id)); };
 const plural = (n, a, b, c) => { const x = Math.abs(n)%100, y = x%10; return x>10&&x<20 ? c : y===1 ? a : y>1&&y<5 ? b : c; };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
-const examName = k => k==="mid"||k==="final" ? "Тест: "+window.EXAMS[k].name : `Тест модуля ${k.slice(1)}`;
+/* Шаги урока: в продолжении (уроки 31–66) их двенадцать */
+const STEPS1 = ["Разминка","Диалог","Слова","Звук","Правило","Практика","Чтение","Письмо","Говорение"];
+const STEPS2 = ["Разминка","Диалог","Слова","Выражения","Звук","Правило","Практика: выбор и порядок","Практика: перевод и ошибки","Чтение","Аудирование","Письмо","Говорение"];
+const stepsOf = l => (l.id??l)>30 ? STEPS2 : STEPS1;
+const modById = id => window.COURSE.find(m => m.id===+id);
+const LEVEL_TEST = { 4:"mid", 10:"final", 14:"a2", 18:"b1", 22:"b2" };
+const examName = k => window.EXAMS[k] ? "Тест: "+window.EXAMS[k].name : `Тест модуля ${k.slice(1)}`;
 
 const ICON = {
   play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>',
