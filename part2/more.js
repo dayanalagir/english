@@ -6,7 +6,7 @@ const More = {
     const pool=l.words.filter(x=>x!==w&&!x[0].includes(" ")).map(x=>x[0]), t=m[0]; return { k:"c", q:w[3].replace(t,"___")+` (${w[2]})`, opts:[t,...pick(pool,2)], full:w[3], word:w[0], label:"Слово в предложении: "+w[3].replace(t,"___"), l:l.id }; },
   ord(l, en, ru){ const e=en.replace(/\s*\([^)]*\)/g,""), n=e.split(" ").length; return n>3&&n<13&&!/["—]/.test(e)&&(e.match(/[.?!](\s|$)/g)||[]).length<2 ? { k:"o", en:e, ru, l:l.id } : null; },
   lines: l => [...l.words.map(w=>[w[3],w[4]]),...l.dlg.lines.map(x=>[x[1],x[2]]),...l.txt.s].filter(x=>!x[0].includes("(")),
-  dict(l, n){ return pick(this.lines(l).filter(x=>{ const c=x[0].split(" ").length; return c>=4&&c<=9&&!/["\d—:;]/.test(x[0])&&(x[0].match(/[.?!](\s|$)/g)||[]).length<2; }),n).map(x=>({ k:"l", en:x[0], ru:x[1], label:"Диктант: "+x[1], l:l.id })); },
+  dict(l, n){ return pick(this.lines(l).filter(x=>{ const c=x[0].split(" ").length; return c>=(l.id<8?2:4)&&c<=9&&!/["\d—:;]/.test(x[0])&&(x[0].match(/[.?!](\s|$)/g)||[]).length<2; }),n).map(x=>({ k:"l", en:x[0], ru:x[1], label:"Диктант: "+x[1], l:l.id })); },
   hear(l, n){ const L=l.txt.s; return pick(L,n).map(x=>({ k:"c", aud:[{ t:x[0] }], q:"О чём эта фраза?", opts:[x[1],...pick(L.filter(y=>y!==x),2).map(y=>y[1])], label:"На слух: "+x[0], l:l.id })); },
   say(l, n){ return pick(l.phr||[],n).map(p=>({ k:"c", q:`Как сказать «${p[1]}»?`, opts:[p[0],...pick(l.phr.filter(x=>x!==p),2).map(x=>x[0])], full:p[0], label:"Выражение: "+p[1], l:l.id })); },
   ok: a => a.filter(Boolean),

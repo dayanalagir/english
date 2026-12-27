@@ -7,7 +7,7 @@ const GAPS = [1,1,3,7,14,30,60];
 /* ---------- Состояние ---------- */
 const fresh = () => ({ v:1, created:dayKey(), goal:CFG.goalPerWeek, mins:CFG.minutes, days:{}, coins:{b:0,z:0}, earned:{b:0,z:0}, lessons:{}, tests:{}, calls:{}, srs:{}, custom:[], notes:[], mist:[], writ:[], spk:{}, exam:null, phon:{}, vid:{}, tr:{}, lvl:"", lab:{}, tasks:[], bingo:null, labLv:"", owned:[], pals:null, sup:{food:0,water:0,fuel:0}, supv:0, wear:"", inv:{}, off:[], set:{}, hwx:{}, boost:false, rest:"", coupons:[], applied:[], msgs:[], weeks:{}, theme:"", fs:21, brk:8, slow:false, remind:{days:[1,3,5],time:"19:00"} });
 let S;
-try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY)||"{}")); } catch(e){ S = fresh(); }
+try { S = Object.assign(fresh(), up(JSON.parse(localStorage.getItem(KEY)||"{}"))); } catch(e){ S = fresh(); }
 /* Раньше порции давались и без уроков: убираем лишние */
 if (!S.supv) { const n = Object.values(S.lessons).filter(p=>p.done&&!p.skipped).length; if (!n) S.pals = null; for (const k in S.sup) S.sup[k] = Math.min(S.sup[k], n); S.supv = 1; }
 let dirty = false, saveFail = false;
@@ -457,11 +457,11 @@ PAGES.settings = () => { const r=S.remind, c=Cloud.conf(), dn=["вс","пн","в
     gcal(){ const x=cal(); if (x) open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent("English: пора заниматься")}&dates=${x.s}/${x.e}&recur=${encodeURIComponent("RRULE:"+x.r)}&details=${encodeURIComponent(x.u)}`,"_blank","noopener"); },
     exp(){ download(new Blob([JSON.stringify(S)],{type:"application/json"}),`english-copy-${dayKey()}.json`); }, imp(){ $("#impf").click(); },
     async cloud(b){ const s=$("#cs"); let conf; try { conf=await Learn.readSetup($("#cc").value); } catch(e){ return void (s.textContent="Код не читается. Скопируйте его целиком."); } b.disabled=true; s.textContent="Проверяю…"; try { await Cloud.test(conf); Cloud.set(conf); const old=await Cloud.getJSON("progress.json"); const n=o=>Object.values(o?.lessons||{}).filter(x=>x.done).length;
-        if (old?.state && (n(old.state)>n(S)||(n(old.state)===n(S)&&(old.state.earned?.b||0)>S.earned.b))) sheet(`<h2>Найден сохранённый прогресс</h2><p>Пройдено уроков: ${n(old.state)}. Загрузить его на это устройство?</p><div class="row"><button class="btn main" data-act="y">Загрузить</button><button class="btn" data-act="x">Нет, начать с текущего</button></div>`,{ y(){ S=Object.assign(fresh(),old.state); save(); look(); closeSheet(); go("home"); }, async x(){ closeSheet(); await Sync.push(); PAGES.settings(); } });
+        if (old?.state && (n(old.state)>n(S)||(n(old.state)===n(S)&&(old.state.earned?.b||0)>S.earned.b))) sheet(`<h2>Найден сохранённый прогресс</h2><p>Пройдено уроков: ${n(old.state)}. Загрузить его на это устройство?</p><div class="row"><button class="btn main" data-act="y">Загрузить</button><button class="btn" data-act="x">Нет, начать с текущего</button></div>`,{ y(){ S=Object.assign(fresh(),up(old.state)); save(); look(); closeSheet(); go("home"); }, async x(){ closeSheet(); await Sync.push(); PAGES.settings(); } });
         else { await Sync.push(); PAGES.settings(); toast(Sync.err?"Подключено, но запись не прошла: "+esc(Sync.err):"Готово: прогресс отправляется сам",4500); } } catch(e){ s.textContent=e.message; b.disabled=false; } },
     uncloud(){ Cloud.set(null); PAGES.settings(); } });
   $("#rt").onchange=e=>{ r.time=e.target.value||"19:00"; save(); };
-  $("#impf").onchange=async e=>{ try { const o=JSON.parse(await e.target.files[0].text()); if (!o.lessons||!o.coins) throw 0; S=Object.assign(fresh(),o); save(); look(); go("home"); toast("Прогресс восстановлен"); } catch(x){ toast("Это не похоже на копию прогресса."); } };
+  $("#impf").onchange=async e=>{ try { const o=JSON.parse(await e.target.files[0].text()); if (!o.lessons||!o.coins) throw 0; S=Object.assign(fresh(),up(o)); save(); look(); go("home"); toast("Прогресс восстановлен"); } catch(x){ toast("Это не похоже на копию прогресса."); } };
   function cal(){ if (!r.days.length) return void toast("Выберите хотя бы один день"); const [h,m]=r.time.split(":").map(Number), d=new Date(); d.setHours(h,m,0,0); while (!r.days.includes(d.getDay())||d<new Date()) d.setDate(d.getDate()+1); const f=x=>`${dayKey(x).replace(/-/g,"")}T${String(x.getHours()).padStart(2,"0")}${String(x.getMinutes()).padStart(2,"0")}00`; return { s:f(d), e:f(new Date(+d+S.mins*60000)), r:"FREQ=WEEKLY;BYDAY="+r.days.map(x=>["SU","MO","TU","WE","TH","FR","SA"][x]).join(","), u:location.href.split(/[?#]/)[0] }; }
 };
 

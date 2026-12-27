@@ -14,6 +14,9 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6
 const STEPS1 = ["Разминка","Диалог","Слова","Звук","Правило","Практика","Чтение","Письмо","Говорение"];
 const STEPS2 = ["Разминка","Диалог","Слова","Выражения","Звук","Правило","Практика: выбор и порядок","Практика: перевод и ошибки","Чтение","Аудирование","Письмо","Говорение"];
 const stepsOf = l => (l.id??l)>30 ? STEPS2 : STEPS1;
+/* 27 декабря шаги урока на пару часов поменялись и вернулись. Кто успел позаниматься, тому возвращаем прежние номера шагов */
+const STEP_BACK = [[0,1,2,3,4,5,6,6,7,7,7,8,9],[0,1,2,3,4,5,6,7,8,8,9,10,10,11,12]];
+function up(o){ if (!o || o.sv!==2) return o; for (const [id,p] of Object.entries(o.lessons||{})) { const m=STEP_BACK[+id>30?1:0]; if (p.step) p.step=m[p.step]??p.step; if (p.skip) p.skip=[...new Set(p.skip.map(i=>m[i]??i))]; } if (o.mins===60) o.mins=15; o.sv=3; return o; }
 const modById = id => window.COURSE.find(m => m.id===+id);
 const LEVEL_TEST = { 4:"mid", 10:"final", 14:"a2", 18:"b1", 22:"b2" };
 const examName = k => window.EXAMS[k] ? "Тест: "+window.EXAMS[k].name : `Тест модуля ${k.slice(1)}`;
