@@ -143,3 +143,4 @@ body.inlesson main{padding-bottom:11rem}
 .spy{font:inherit;color:inherit;background:none;border:0;padding:.15rem .1rem;cursor:pointer}input[type=text].gapi{display:inline-block;max-width:11rem;width:auto;min-height:0;padding:.15rem .4rem;font:inherit}
 
 @media(max-width:420px){nav.tabs button{font-size:min(.78rem,3.2vw);min-width:0}nav.tabs i{font-size:11px;line-height:18px;min-width:18px;top:.1rem}}
+.les.prac{margin-left:1.1rem;width:calc(100% - 1.1rem)}.les.prac .n{width:2.1rem;height:2.1rem}.les.prac .n svg{width:1.15rem;height:1.15rem}
