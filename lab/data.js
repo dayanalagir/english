@@ -148,7 +148,7 @@ ask:[
 ["b1","Night at the Museum: sleep next to a dinosaur!",["даты","что взять с собой","размер группы","есть ли завтрак","скидки для групп"],["On what dates does it take place?","What should I bring with me?","How many people are there in a group?","Is breakfast provided?","Are there any discounts for groups?"]],
 ["b1","Learn to paint in ten evenings!",["расписание","нужен ли опыт","кто преподаёт","материалы","можно ли заморозить курс"],["What days are the classes on?","Do I need any experience?","Who teaches the course?","Are the materials included in the price?","Could I put the course on hold if I got ill?"]],
 ["b2","Rent a cottage in Scotland, fully equipped.",["состояние отопления","расстояние до магазина","связь и интернет","условия отмены","политика о животных"],["Could you tell me how the cottage is heated?","How far is the nearest shop?","Is there a reliable internet connection?","What happens if I have to cancel?","Would you mind if we brought a small dog?"]]],
-/* Интервью по 40 секунд на вопрос */
+/* Интервью по полторы минуты на вопрос */
 inter:[
 ["a2","Радио «Доброе утро»",["Where do you live, and what do you like about it?","What do you usually do at weekends?","What kind of music do you enjoy?","What was your favourite school subject?","What would you recommend a tourist to see in your city?"]],
 ["b1","Журнал о работе",["How did you get your first job?","What has changed at work since then?","What makes a team strong?","How do you relax after a difficult day?","What would you do if you didn't have to work?"]],
