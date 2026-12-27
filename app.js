@@ -255,6 +255,7 @@ PAGES.home = () => {
   <section class="card today">${main}<button class="link" data-go="quick">Сегодня мало сил? Занятие на 3 минуты</button></section>
   ${Pals.strip()}
   <section class="card row between"><div><b>На этой неделе: ${act} из ${S.goal}</b>${Shop.resting()?` <span class="small soft">отпуск до ${ruDate(S.rest)}</span>`:""}<br><span class="small soft">${act>=S.goal?"Цель выполнена, жанеттка ваша":`Дойдёте до ${S.goal}, получите жанеттку`}</span></div><div class="week" aria-hidden="true">${[...Array(S.goal)].map((_,i)=>`<span class="${i<act?"on":""}">${i<act?ICON.check:""}</span>`).join("")}</div></section>
+  ${Stars.card()}
   ${Grow.card()}
   ${Lab.home()}
   ${PART2||lesDone(1)?More.homeCard():""}
