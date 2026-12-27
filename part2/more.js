@@ -1,4 +1,4 @@
-/* Продолжение A2–B2: шаги урока, тренажёры, выбор уровня */
+/* Продолжение A2–B2: двенадцать шагов урока, тренажёры, выбор уровня */
 const More = {
   cut: s => s.replace(/\s*\([^)]*\)/g,"").trim(),
   /* ---------- Источники заданий ---------- */
@@ -6,7 +6,7 @@ const More = {
     const pool=l.words.filter(x=>x!==w&&!x[0].includes(" ")).map(x=>x[0]), t=m[0]; return { k:"c", q:w[3].replace(t,"___")+` (${w[2]})`, opts:[t,...pick(pool,2)], full:w[3], word:w[0], label:"Слово в предложении: "+w[3].replace(t,"___"), l:l.id }; },
   ord(l, en, ru){ const e=en.replace(/\s*\([^)]*\)/g,""), n=e.split(" ").length; return n>3&&n<13&&!/["—]/.test(e)&&(e.match(/[.?!](\s|$)/g)||[]).length<2 ? { k:"o", en:e, ru, l:l.id } : null; },
   lines: l => [...l.words.map(w=>[w[3],w[4]]),...l.dlg.lines.map(x=>[x[1],x[2]]),...l.txt.s].filter(x=>!x[0].includes("(")),
-  dict(l, n){ return pick(this.lines(l).filter(x=>{ const c=x[0].split(" ").length; return c>=(l.id<8?2:4)&&c<=9&&!/["\d—:;]/.test(x[0])&&(x[0].match(/[.?!](\s|$)/g)||[]).length<2; }),n).map(x=>({ k:"l", en:x[0], ru:x[1], label:"Диктант: "+x[1], l:l.id })); },
+  dict(l, n){ return pick(this.lines(l).filter(x=>{ const c=x[0].split(" ").length; return c>=4&&c<=9&&!/["\d—:;]/.test(x[0])&&(x[0].match(/[.?!](\s|$)/g)||[]).length<2; }),n).map(x=>({ k:"l", en:x[0], ru:x[1], label:"Диктант: "+x[1], l:l.id })); },
   hear(l, n){ const L=l.txt.s; return pick(L,n).map(x=>({ k:"c", aud:[{ t:x[0] }], q:"О чём эта фраза?", opts:[x[1],...pick(L.filter(y=>y!==x),2).map(y=>y[1])], label:"На слух: "+x[0], l:l.id })); },
   say(l, n){ return pick(l.phr||[],n).map(p=>({ k:"c", q:`Как сказать «${p[1]}»?`, opts:[p[0],...pick(l.phr.filter(x=>x!==p),2).map(x=>x[0])], full:p[0], label:"Выражение: "+p[1], l:l.id })); },
   ok: a => a.filter(Boolean),
@@ -20,9 +20,9 @@ const More = {
     STEP[3],STEP[4],
     function drill1(l,i){ quiz([...T.kinds(l,"c"),...pick(T.ok(l.words.map(w=>T.ctx(l,w))),5),...T.kinds(l,"o"),...pick(T.ok(l.words.map(w=>T.ord(l,w[3],w[4]))),2)],{ title:"Практика", done:r=>{ const p=S.lessons[l.id]; p.ok=r.ok; p.all=r.all; T.sum(r,()=>stepDone(l,i,10)); } }); },
     function drill2(l,i){ quiz([...T.kinds(l,"w"),...T.kinds(l,"t"),...T.kinds(l,"e"),...T.kinds(l,"r"),...pick(l.words,3).map(w=>wordItem(w,l,"t"))],{ title:"Практика", done:r=>{ const p=S.lessons[l.id]; if (!p.done||!p.d2) { p.ok=(p.ok||0)+r.ok; p.all=(p.all||0)+r.all; p.d2=1; } T.sum(r,()=>stepDone(l,i,10)); } }); },
-    Pace.fix.bind(Pace),STEP[6],
+    STEP[6],
     function listen(l,i){ page(`<div class="stack"><p class="kick">Аудирование</p><h1>Только на слух</h1><p>Девять коротких заданий без текста перед глазами. Каждую фразу можно включать сколько угодно раз, а кнопка «Медленно» действует на все.</p>${slowBtn()}</div>`,{ slow:slowAct }); foot("Начать",()=>quiz([...T.hear(l,3),...Learn.gaps(l,l.txt.s.map(x=>({ t:x[0] })),3,"Аудирование"),...T.kinds(l,"l"),...T.dict(l,2)],{ title:"На слух", done:()=>stepDone(l,i,10) })); },
-    Pace.aloud.bind(Pace),STEP[7],STEP[8]]; },
+    STEP[7],STEP[8]]; },
   sum(r, next){ page(`<div class="stack"><p class="kick">Практика</p><h1>${r.ok} из ${r.all} с первого раза</h1><p>${r.ok/r.all>=.8?"Очень уверенно!":"Хорошая работа. Ошибки ещё вернутся в повторении."}</p>${r.wrong.length?`<div class="card"><h3>На что обратить внимание</h3>${r.wrong.map(x=>`<p style="margin:.6rem 0 0"><span class="small soft">${esc(x.ru||x.q||"")}</span><br><span class="badt">${esc(x.given||"—")}</span><br><strong>${esc(x.right)}</strong></p>`).join("")}</div>`:""}</div>`); foot("Дальше",next); },
 
   /* ---------- Уровни на главной ---------- */
