@@ -6,6 +6,8 @@ window.CONFIG = {
 
   telegram: "hanzriguasha",                       // ваш логин в Telegram без @, например "dayana". Тогда кнопка откроет сразу ваш чат
 
+  github: "dayanalagir",              // ваш логин на GitHub: там лежат прогресс и логины
+
   mwKey: "",                          // бесплатный ключ Merriam-Webster (Learner's Dictionary), как получить: README, раздел 5
 
   goalPerWeek: 3,                     // сколько дней занятий в неделю считаем целью
