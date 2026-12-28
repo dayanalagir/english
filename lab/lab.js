@@ -1,7 +1,7 @@
 /* Мастерская: тексты, кино, диктанты, эссе, говорение, произношение, игры. Материалы в data.js */
 const LVN = { a1:"A1", a2:"A2", b1:"B1", b2:"B2" };
 const Lab = {
-  lv(){ return S.labLv || (PART2 ? myLvl() : LESSONS.filter(l=>lesDone(l.id)).length>=15 ? "a2" : "a1"); },
+  lv(){ return S.labLv || (PART2 ? myLvl() : straight()||LESSONS.filter(l=>lesDone(l.id)).length>=15 ? "a2" : "a1"); },
   title:{ gossip:"Звёзды и сплетни", read:"Подлинные тексты", film:"Киноклуб", dict:"Диктанты", essay:"Эссе и письма", talk:"Говорение", pron:"Произношение", play:"Игры и творчество", mine:"От Даяны" },
   shell(back){ lessonShell(0,1,()=>go("lab",back)); this.back=back; Learn.prev=()=>go("lab",back); },
   foot(label, fn, skipL, skipFn){ foot(label,fn,"","care"); if (skipL) { $("#foot>div").insertAdjacentHTML("beforeend",`<button class="skip" id="labsk">${skipL}</button>`); $("#labsk").onclick=skipFn; } },

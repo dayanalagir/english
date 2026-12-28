@@ -146,3 +146,5 @@ body.inlesson main{padding-bottom:11rem}
 .les.prac{margin-left:1.1rem;width:calc(100% - 1.1rem)}.les.prac .n{width:2.1rem;height:2.1rem}.les.prac .n svg{width:1.15rem;height:1.15rem}
 .viewbar{background:var(--main);color:#fff;border-radius:12px;padding:.7rem 1rem;margin:.6rem 0;font-size:1rem}.viewbar .link{color:#fff}
 .showp{display:flex;align-items:center;gap:.6rem;min-height:44px}.showp input{width:1.4rem;height:1.4rem;accent-color:var(--main)}
+.crn{font-size:1.25rem;margin:.2rem 0 0;color:var(--bad);text-decoration:underline wavy;text-decoration-thickness:1.5px;text-underline-offset:.3em}.lvh{font:400 1.5rem/1.2 Yeseva,Georgia,serif;margin:1.6rem 0 0;scroll-margin-top:7rem}
+.card .phr{font-size:1.4rem;min-width:0;overflow-wrap:anywhere;hyphens:auto}

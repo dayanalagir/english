@@ -2,7 +2,7 @@
 const Stars = {
   kind:{ our:"Наши звёзды", world:"Зарубежные звёзды", film:"Кино" },
   ids(){ return Object.keys(STARS).map(Number).filter(i=>MYLES.some(l=>l.id===i)); },
-  open(i){ const f=MYLES.find(l=>!PART2||l.lv===myLvl()).id; return PREVIEW||i<=f||lesDone(i); },
+  open(i){ const f=PART2?MYLES.find(l=>l.lv===myLvl()).id:straight()?31:1; return PREVIEW||i<=f||lesDone(i); },
   read:i=>!!S.lab["s-"+i],
   fresh(){ return this.ids().find(i=>this.open(i)&&!this.read(i)); },
   card(){ const i=this.fresh(); return i?`<section class="card"><p class="kick">Сплетня к чаю</p><h3>${esc(STARS[i].ru)}</h3><p class="soft" style="margin:.3rem 0 .8rem">${this.kind[STARS[i].kind]}. Пять минут и творческое задание на десерт.</p><div class="row"><button class="btn main" data-go="star" data-arg="${i}">Рассказывайте!</button><button class="btn" data-go="lab" data-arg="gossip">Все сплетни</button></div></section>`:""; },
