@@ -144,3 +144,4 @@ body.inlesson main{padding-bottom:11rem}
 
 @media(max-width:420px){nav.tabs button{font-size:min(.78rem,3.2vw);min-width:0}nav.tabs i{font-size:11px;line-height:18px;min-width:18px;top:.1rem}}
 .les.prac{margin-left:1.1rem;width:calc(100% - 1.1rem)}.les.prac .n{width:2.1rem;height:2.1rem}.les.prac .n svg{width:1.15rem;height:1.15rem}
+.viewbar{background:var(--main);color:#fff;border-radius:12px;padding:.7rem 1rem;margin:.6rem 0;font-size:1rem}.viewbar .link{color:#fff}
