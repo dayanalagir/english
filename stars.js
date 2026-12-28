@@ -1,7 +1,7 @@
 /* Звёзды и сплетни: истории к чаю, фабрика сплетен, угадай фильм, фразы сплетницы, творческая копилка */
 const Stars = {
   kind:{ our:"Наши звёзды", world:"Зарубежные звёзды", film:"Кино" },
-  ids(){ return Object.keys(STARS).map(Number).filter(i=>MYLES.some(l=>l.id===i)); },
+  ids(){ return Object.keys(STARS).map(Number).filter(i=>lesDone(i)||MYLES.some(l=>l.id===i)); },
   open(i){ const f=PART2?MYLES.find(l=>l.lv===myLvl()).id:straight()?31:1; return PREVIEW||i<=f||lesDone(i); },
   read:i=>!!S.lab["s-"+i],
   fresh(){ return this.ids().find(i=>this.open(i)&&!this.read(i)); },
