@@ -145,8 +145,9 @@ function goBack(){ if ($(".sheet")) return closeSheet(); if (backFn) return back
   if (lessonCtx) { const {l,i}=lessonCtx; if (depth>1) return runStep(l,i); return i>0 ? runStep(l,i-1) : go("home"); }
   if (Learn.prev) return Learn.prev(); $("#exit")?.click(); }
 const SKIPB = [6,8,26,12,8,28,10,14];
-const skipBtn = () => lessonCtx && lessonCtx.i<stepsOf(lessonCtx.l).length-1 ? '<button class="skip" data-skip>Я всё поняла, дальше</button>' : "";
-function foot(label, fn, extra="", cls=""){ const f=$("#foot"); f.className="foot "+cls; f.innerHTML=`<div>${extra}<button class="btn main wide" id="next">${label}</button>${cls?"":skipBtn()}</div>`; $("#next").onclick=fn; return $("#next"); }
+const skipOnly = () => lessonCtx && lessonCtx.i<stepsOf(lessonCtx.l).length-1 ? '<button class="skip" data-skip>Я всё поняла, дальше</button>' : "";
+const skipBtn = () => { const a=skipOnly(), b=Explain.btn(); return a||b ? `<div class="mini">${b}${a}</div>` : ""; };
+function foot(label, fn, extra="", cls=""){ const f=$("#foot"); f.className="foot "+cls; f.innerHTML=`<div>${extra}<button class="btn main wide" id="next">${label}</button>${!cls?skipBtn():cls==="bad"&&Explain.cur?.done&&Explain.btn()?`<div class="mini">${Explain.btn().replace("Я не поняла","Почему так?")}</div>`:""}</div>`; $("#next").onclick=fn; return $("#next"); }
 const noFoot = () => { const s=skipBtn(); $("#foot").className=s?"foot":""; $("#foot").innerHTML=s?`<div>${s}</div>`:""; };
 document.addEventListener("click", e => { if (!e.target.closest("[data-skip]")||!lessonCtx) return; const {l,i}=lessonCtx, p=S.lessons[l.id]; stopAll(); Rec.kill();
   if (i===2) l.words.forEach(w=>srsAdd(w[0],l.id));
@@ -161,7 +162,7 @@ function quiz(items, { test=false, reward=2, title="", done, state, keep, limit 
   let hist=[], cur=null, answered=false;
   const back = () => { stopAll(); const p=hist.pop(); if (!p) return; if (cur && !answered) { queue.unshift(cur); if (!cur.again) n--; } cur={ ...p, again:true, rev:true }; answered=true; noFoot(); show(cur); arm(); };
   const arm = () => { backFn = !test && hist.length ? back : null; };
-  const step = () => { noFoot(); if (!queue.length) { Clock.stop(); return done({ ok, all, wrong }); } if (Clock.on && Clock.left<=0) return timeUp(); const it = queue.shift(); if (!it.again) n++; if (cur && !cur.rev) hist.push(cur); cur=it; answered=false; show(it); arm(); };
+  const step = () => { noFoot(); if (!queue.length) { Clock.stop(); Explain.cur=null; return done({ ok, all, wrong }); } if (Clock.on && Clock.left<=0) return timeUp(); const it = queue.shift(); if (!it.again) n++; if (cur && !cur.rev) hist.push(cur); cur=it; answered=false; show(it); arm(); };
   const ansOf = it => it.k==="c"||it.k==="a" ? it.opts[0] : it.k==="t" ? it.acc[0] : it.en;
   function timeUp(){ const x=SHOP.help.find(h=>h.id==="time"), have=Shop.n("time"), can=!Clock.extra&&(have||Shop.can(x)); $("#foot").innerHTML="";
     page(`<div class="stack"><p class="kick">Тест</p><h1>Время вышло</h1><p>Осталось вопросов: ${queue.length}. ${Clock.extra?"Дополнительное время уже использовано.":can?"Можно добавить 10 минут.":`Дополнительное время стоит ${nB(x.b)}.`} Если закончить сейчас, вопросы без ответа засчитаются как ошибки. Тест можно пересдать.</p></div>`);
@@ -173,14 +174,14 @@ function quiz(items, { test=false, reward=2, title="", done, state, keep, limit 
   const head = it => `<p class="kick">${it.rev?"Предыдущее задание":it.again?"Вернёмся к ошибке":`${it.sec||title?(it.sec||title)+" · ":""}${Math.min(n,all)} из ${all}`}</p>`;
   function result(good, it, given, right, { typo, hint, sound, reveal }={}){
     if (test && !good && !it.re && Shop.n("again")) return chance(it,()=>result(good,{ ...it, re:true },given,right,{ typo, hint, sound, reveal }));
-    reveal?.(); if (cur && !cur.rev) answered=true;
+    reveal?.(); if (cur && !cur.rev) answered=true; Explain.cur={ it, test, done:1, good, given, right };
     if (!it.again) { if (good) ok++; else { wrong.push({ ...it, given, right }); mistake(it.l, it.label||it.q||it.ru, given, right, it.k); if (it.word) { const c=S.srs[it.word.toLowerCase()]; if (c) { c.bad++; c.due=dayKey(); } } if (!test) queue.push({ ...it, again:true }); } }
     const c = good && !it.rev ? (it.again?1:reward) : 0; if (c) earn(c);
     const say1 = sound===undefined ? right : sound;
     foot("Дальше", next, `<div class="msg row between"><div><b>${good?(typo?"Верно, с опечаткой":pick(["Верно!","Отлично!","Именно так!","Прекрасно!"],1)[0]):"Пока нет"}</b>${good&&c?` <span class="small">+${c} ${COIN_B}</span>`:""}${!good||typo?`<br>${hint?esc(hint)+"<br>":""}${typo?`Пишется: ${esc(typo[1])}`:`Правильно: <strong>${esc(right)}</strong>`}`:""}${it.k==="l"||it.k==="o"||(it.k==="c"&&it.tr)?`<br><span class="small">${esc(it.ru||it.tr||"")}</span>`:""}</div>${say1?sayBtn(say1):""}</div>`, good?"ok":"bad").focus({preventScroll:true});
     if (say1) say(say1);
   }
-  function show(it){
+  function show(it){ Explain.cur={ it, test };
     if (it.k==="c"||it.k==="a") {
       const opts = shuffle(it.opts), right = it.opts[0];
       page(`<div class="stack">${head(it)}${it.k==="a"?`<h2>Что вы слышите?</h2><div style="text-align:center">${sayBtn(it.audio,0,"big")}</div>`:`${it.aud?`<div style="text-align:center"><button class="round big" data-act="aud" aria-label="Слушать">${ICON.play}</button></div><p class="soft">Послушайте. Можно включить сколько угодно раз.</p>`:""}${it.ctx?`<div class="card" lang="en">${it.ctx.map(x=>`<p style="margin:0 0 .35rem">${esc(x)}</p>`).join("")}</div>`:""}<p class="q">${esc(it.q)}</p>`}<div class="opts">${opts.map(o=>`<button class="opt" data-act="o" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>${test&&opts.length>2&&Shop.n("half")?`<button class="chip" data-act="half">50 на 50 · у вас ${Shop.n("half")}</button>`:""}</div>`,
@@ -259,15 +260,15 @@ PAGES.home = () => {
   page(`<div class="home"><div class="stack"><div><h1>${gr[0]}, ${esc(CFG.studentEn)}!</h1><p class="soft">${gr[1]}, ${esc(CFG.student)}</p></div>
   ${Care.note(h>=22||h<5?LOVE.late:Care.ofDay(LOVE.day))}
   ${unread.length?`<div class="card"><p class="kick">Сообщение от Даяны</p><p class="pre">${esc(unread[0].txt)}</p>${unread[0].b||unread[0].z?`<p>Подарок: ${unread[0].b?`${unread[0].b} ${COIN_B} `:""}${unread[0].z?`${unread[0].z} ${COIN_Z}`:""}</p>`:""}<button class="btn" data-act="read">Прочитано</button></div>`:""}
-  <section class="card today">${main}<button class="link" data-go="quick">Сегодня мало сил? Занятие на 3 минуты</button></section>
+  <section class="card today">${main}<button class="link" data-go="quick">Сегодня мало сил? Занятие на 3 минуты</button><button class="link" data-act="toles">Все уроки</button></section>
+  ${Plan.card()}
   ${Pals.strip()}
   <section class="card row between"><div><b>На этой неделе: ${act} из ${S.goal}</b>${Shop.resting()?` <span class="small soft">отпуск до ${ruDate(S.rest)}</span>`:""}<br><span class="small soft">${act>=S.goal?"Цель выполнена, жанеттка ваша":`Дойдёте до ${S.goal}, получите жанеттку`}</span></div><div class="week" aria-hidden="true">${[...Array(S.goal)].map((_,i)=>`<span class="${i<act?"on":""}">${i<act?ICON.check:""}</span>`).join("")}</div></section>
-  ${Stars.card()}
-  ${Plus.card()}
-  ${Grow.card()}
-  ${Lab.home()}
-  ${PART2||lesDone(1)?More.homeCard():""}
-  ${due?`<button class="btn wide" data-tab="review">Повторить ${due} ${plural(due,"слово","слова","слов")}</button>`:""}
+  ${Mem.card()}
+  ${lesDone(1)||PART2?Stars.card():""}
+  ${Tiles.html()}
+  ${Tip.card(Tip.today())}
+  <section class="card" id="fun">${Tiles.funHtml()}</section>
   ${hw.length?`<section class="card"><h3>Домашка: говорение</h3>${hw.map(x=>`<div class="hw"><span><b>${esc(x.t)}</b><br><span class="small soft">${esc(x.sp.p)}</span><br><span class="small ${Shop.late(x.id)?"badt":"soft"}">${Shop.late(x.id)?"Срок прошёл, но сдать можно: +5 вместо +15":`Сдать до ${ruDate(Shop.due(x.id))}`}</span></span>${Shop.n("hw")?`<button class="link" data-act="hwfr" data-id="${x.id}">Заморозить на 7 дней · у вас ${Shop.n("hw")}</button>`:""}<span class="row"><button class="btn" data-act="hw" data-id="${x.id}">Открыть</button><button class="btn" data-act="hwok" data-id="${x.id}">${ICON.check} Сделано</button></span></div>`).join("")}</section>`:""}</div><div class="mods">
   ${More.levels()}
   ${More.shown()==="A0"?Learn.homePhon():""}
@@ -418,7 +419,7 @@ function cards(list){ let q=list.map((k,i)=>({k,m:i%3})), n=0; const tot=list.le
 
 /* ---------- Словарь ---------- */
 let dq="", df="mine";
-PAGES.dict = () => { page(`<div class="stack"><h1>Словарь</h1><input type="search" id="dq" placeholder="Любое слово: по-русски или по-английски" aria-label="Поиск" value="${esc(dq)}"><div class="chips">${[["mine","Мои слова"],["hard","Трудные"],["all","Весь курс"]].map(x=>`<button class="chip ${df===x[0]?"on":""}" data-act="f" data-v="${x[0]}">${x[1]}</button>`).join("")}<button class="chip" data-act="add">+ Добавить слово</button></div><div id="dl"></div></div>`,{ f(b){ df=b.dataset.v; PAGES.dict(); }, add:()=>addWordForm(), w:b=>dictSheet(b.dataset.k) }); const inp=$("#dq"); inp.oninput=()=>{ dq=inp.value; list(); };
+PAGES.dict = () => { page(`<div class="stack"><h1>Словарь</h1><button class="btn wide" data-go="voc">Слова по темам: ${VOCAB.length} ${plural(VOCAB.length,"пачка","пачки","пачек")}</button><input type="search" id="dq" placeholder="Любое слово: по-русски или по-английски" aria-label="Поиск" value="${esc(dq)}"><div class="chips">${[["mine","Мои слова"],["hard","Трудные"],["all","Весь курс"]].map(x=>`<button class="chip ${df===x[0]?"on":""}" data-act="f" data-v="${x[0]}">${x[1]}</button>`).join("")}<button class="chip" data-act="add">+ Добавить слово</button></div><div id="dl"></div></div>`,{ f(b){ df=b.dataset.v; PAGES.dict(); }, add:()=>addWordForm(), w:b=>dictSheet(b.dataset.k) }); const inp=$("#dq"); inp.oninput=()=>{ dq=inp.value; list(); };
   const list=()=>{ const q=dq.trim().toLowerCase(); let ks=[...new Set([...Object.keys(VOC),...S.custom.map(c=>c.en.toLowerCase())])]; if (df==="mine"&&!q) ks=ks.filter(k=>S.srs[k]); if (df==="hard"&&!q) ks=ks.filter(k=>S.srs[k]?.bad>=2); if (q) ks=ks.filter(k=>k.includes(q)||vocOf(k).ru.toLowerCase().includes(q)); ks.sort();
     $("#dl").innerHTML = ks.map(k=>{ const w=vocOf(k); return `<div class="dict">${sayBtn(w.en)}<button data-act="w" data-k="${esc(k)}"><b>${esc(w.en)}</b> ${w.ipa?`<span class="ipa small">[${w.ipa}]</span>`:""}<br><span class="soft">${esc(w.ru)}</span></button></div>`; }).join("") || `<p class="soft">${q&&/^[a-z' -]+$/i.test(q)?`Такого слова в курсе нет. Посмотрите его в словарях.</p><button class="btn main" data-w="${esc(q)}">Найти «${esc(q)}» в словарях</button><p>`:q?"Такого слова пока нет. Попробуйте по-английски или добавьте его сами.":df==="hard"?"Трудных слов нет.":"Слова появятся после первого урока."}</p>`; }; list(); };
 function dictSheet(k){ const w=vocOf(k), c=S.srs[k], mine=S.custom.includes(w); say(w.en);
@@ -430,7 +431,7 @@ function addWordForm(en="",ru=""){ sheet(`<h2>Новое слово</h2><div cla
 /* ---------- Кабинет ---------- */
 PAGES.cab = () => { const w0=Pals.worst(); const dn=LESSONS.filter(l=>lesDone(l.id)).length, mins=Math.round(Object.values(S.days).reduce((a,d)=>a+(d.sec||0),0)/60);
   page(`<div class="stack cab"><h1>Кабинет</h1><div class="stack roombox"><div class="room" id="room">${room()}</div><div class="talk" id="talk" aria-live="polite">${Pals.talk(w0,Pals.line(w0))}</div>${Pals.cards()}<p class="small soft">Один пройденный урок — по одной порции еды, воды и бензина.${nextLesson()?"":" Курс пройден, поэтому порцию раз в день даёт повторение слов."}</p></div><div class="nums"><div><b>${S.tests.b2?.pass?"B2":S.tests.b1?.pass?"B1":S.tests.a2?.pass?"A2":S.tests.final?.pass?"A1":S.tests.mid?.pass?"A1":"A0"}</b>ваш уровень</div><div><b>${dn}</b>${plural(dn,"урок","урока","уроков")} из ${LESSONS.length}</div><div><b>${Object.keys(S.srs).length}</b>${plural(Object.keys(S.srs).length,"слово","слова","слов")} в работе</div><div><b>${mins}</b>${plural(mins,"минута","минуты","минут")} занятий</div></div>
-  <div class="menu"><button data-go="lab">Мастерская<span>${Object.keys(S.lab).length||""}</span></button><button data-go="can">Что я уже умею<span></span></button><button data-go="shop">Магазин<span>${nB(S.coins.b)}, ${nZ(S.coins.z)}</span></button><button data-go="notes">Заметки<span>${S.notes.length||""}</span></button><button data-go="results">Результаты и ошибки<span></span></button><button data-go="link">Связь с Даяной<span>${S.msgs.length?`${S.msgs.length} ${plural(S.msgs.length,"сообщение","сообщения","сообщений")}`:""}</span></button><button data-go="settings">Настройки и напоминания<span></span></button></div></div>`,{
+  <div class="menu"><button data-go="lab">Мастерская<span>${Object.keys(S.lab).length||""}</span></button><button data-go="way">Мой путь<span>${AWARDS.filter(a=>a[3](Way.st())).length} ${plural(AWARDS.filter(a=>a[3](Way.st())).length,"награда","награды","наград")}</span></button><button data-go="diary">Дневник спасибо<span></span></button><button data-go="can">Что я уже умею<span></span></button><button data-go="shop">Магазин<span>${nB(S.coins.b)}, ${nZ(S.coins.z)}</span></button><button data-go="notes">Заметки<span>${S.notes.length||""}</span></button><button data-go="results">Результаты и ошибки<span></span></button><button data-go="link">Связь с Даяной<span>${S.msgs.length?`${S.msgs.length} ${plural(S.msgs.length,"сообщение","сообщения","сообщений")}`:""}</span></button><button data-go="settings">Настройки и напоминания<span></span></button></div></div>`,{
     pal(b){ const k=b.dataset.k; b.classList.remove("on"); void b.getBoundingClientRect(); b.classList.add("on"); $("#talk").innerHTML=Pals.talk(k,Pals.line(k)); },
     sit(){ const l=nextLesson(); l?go("lesson",l.id):go("review"); },
     feed(b){ const k=b.dataset.k, r=Pals.feed(k); if (!r.no) { $("#room").innerHTML=room(); $(".palcards").outerHTML=Pals.cards(); $(`.hot[data-k=${k}]`).classList.add("on"); $(`[data-act=feed][data-k=${k}]`)?.focus({preventScroll:true}); Sync.soon(); } $("#talk").innerHTML=Pals.talk(k,r.t); $("#talk").scrollIntoView({block:"nearest"}); } }); };
@@ -445,7 +446,7 @@ PAGES.results = () => { const t=Object.entries(S.tests), ms=S.mist.slice(-30).re
 
 /* ---------- Связь, синхронизация ---------- */
 function report(){ const hard=Object.entries(S.srs).filter(([,c])=>c.bad).sort((a,b)=>b[1].bad-a[1].bad).slice(0,25).map(([k,c])=>[k,c.bad,c.ok]); const dl=Object.entries(S.days).slice(-60).map(([k,d])=>[k,d.sec,d.b,[...new Set(d.act)].slice(0,8)]);
-  return { v:1, at:new Date().toISOString(), days:dl, lessons:S.lessons, tests:S.tests, calls:S.calls, words:Object.keys(S.srs).length, strong:Object.values(S.srs).filter(c=>c.b>=3).length, due:dueWords().length, hard, mist:S.mist.slice(-60), lab:Object.keys(S.lab).length, tasks:S.tasks.map(t=>({ id:t.id, done:t.done||"", res:t.res||"" })), writ:S.writ.slice(-14).map(w=>({id:w.id,q:w.q,d:w.d,l:w.l,txt:w.txt.slice(0,1500),chk:w.chk,fb:!!w.fb})), spk:S.spk, phon:S.phon, vid:S.vid, tr:S.tr, pr:Object.fromEntries(Object.entries(S.pr||{}).filter(([,p])=>p.step||p.done).map(([k,p])=>[k,[p.step,p.done||""]])), gp:S.gp||{}, cr:S.cr||{}, lvl:S.lvl, coins:S.coins, earned:S.earned, coupons:S.coupons, custom:S.custom.length, rest:Shop.resting()?S.rest:"", inv:S.inv, pals:Pals.keys.map(k=>[Pals.name(k),Math.round(Pals.level(k))]), goal:S.goal }; }
+  return { v:1, at:new Date().toISOString(), days:dl, lessons:S.lessons, tests:S.tests, calls:S.calls, words:Object.keys(S.srs).length, strong:Object.values(S.srs).filter(c=>c.b>=3).length, due:dueWords().length, hard, mist:S.mist.slice(-60), lab:Object.keys(S.lab).length, tasks:S.tasks.map(t=>({ id:t.id, done:t.done||"", res:t.res||"" })), writ:S.writ.slice(-14).map(w=>({id:w.id,q:w.q,d:w.d,l:w.l,txt:w.txt.slice(0,1500),chk:w.chk,fb:!!w.fb})), spk:S.spk, phon:S.phon, vid:S.vid, tr:S.tr, pr:Object.fromEntries(Object.entries(S.pr||{}).filter(([,p])=>p.step||p.done).map(([k,p])=>[k,[p.step,p.done||""]])), gp:S.gp||{}, cr:S.cr||{}, asks:S.asks||[], help:S.help||{}, mem:{ all:Mem.all().length, strong:Mem.strong(), due:Mem.due().n, err:Fix.open().length }, way:Way.st(), lvl:S.lvl, coins:S.coins, earned:S.earned, coupons:S.coupons, custom:S.custom.length, rest:Shop.resting()?S.rest:"", inv:S.inv, pals:Pals.keys.map(k=>[Pals.name(k),Math.round(Pals.level(k))]), goal:S.goal }; }
 const Sync = { t:0, busy:false, err:"", soon(){ if (PREVIEW||VIEW||!Cloud.conf()) return; clearTimeout(this.t); this.t=setTimeout(()=>this.push(),2500); },
   /* Подтянуть занятия с другого маминого устройства */
   async merge(){ const o=await Cloud.getJSON("progress.json"); if (o?.state) { const n=mergeState(S,up(o.state)); Object.assign(S,n); localStorage.setItem(KEY,JSON.stringify(S)); look(); } return !!o?.state; },
@@ -464,7 +465,7 @@ async function sendReport(){ const code=await pack(report()), url=new URL("teach
 
 /* ---------- Настройки ---------- */
 PAGES.settings = () => { const r=S.remind, c=Cloud.conf(), dn=["вс","пн","вт","ср","чт","пт","сб"]; const chips=(act,list,cur)=>`<div class="chips">${list.map(x=>`<button class="chip ${x[0]===cur?"on":""}" data-act="${act}" data-v="${x[0]}">${x[1]}</button>`).join("")}</div>`;
-  page(`<div class="stack">${backCab}<h1>Настройки</h1><section class="card stack"><h3>Размер текста</h3>${chips("fs",[[18,"Обычный"],[21,"Крупный"],[24,"Очень крупный"],[27,"Огромный"]],S.fs)}<h3>Отдых для глаз</h3>${chips("brk",[[5,"Каждые 5 минут"],[8,"Каждые 8 минут"],[12,"Каждые 12 минут"],[0,"Не напоминать"]],S.brk)}<h3>Мягкий экран</h3>${chips("warm",[[1,"Тёплый тон"],[0,"Обычный"]],S.warm===0?0:1)}<h3>Длина занятия</h3>${chips("mins",[[10,"10 минут"],[15,"15 минут"],[20,"20 минут"],[30,"30 минут"],[45,"45 минут"],[60,"60 минут"]],S.mins)}<h3>Занятий в неделю</h3>${chips("goal",[[2,"2"],[3,"3"],[4,"4"],[5,"5"],[7,"7"]],S.goal)}</section>
+  page(`<div class="stack">${backCab}<h1>Настройки</h1><section class="card stack"><button class="btn" data-aa>Свет, буквы и шрифт</button><button class="btn" data-go="mic">Проверить микрофон</button><h3>Размер текста</h3>${chips("fs",[[18,"Обычный"],[21,"Крупный"],[24,"Очень крупный"],[27,"Огромный"]],S.fs)}<h3>Отдых для глаз</h3>${chips("brk",[[5,"Каждые 5 минут"],[8,"Каждые 8 минут"],[12,"Каждые 12 минут"],[0,"Не напоминать"]],S.brk)}<h3>Мягкий экран</h3>${chips("warm",[[1,"Тёплый тон"],[0,"Обычный"]],S.warm===0?0:1)}<h3>Длина занятия</h3>${chips("mins",[[10,"10 минут"],[15,"15 минут"],[20,"20 минут"],[30,"30 минут"],[45,"45 минут"],[60,"60 минут"]],S.mins)}<h3>Занятий в неделю</h3>${chips("goal",[[2,"2"],[3,"3"],[4,"4"],[5,"5"],[7,"7"]],S.goal)}</section>
   <section class="card stack"><h3>Напоминания</h3><p class="soft">Выберите дни и время. Телефон сам напомнит через календарь, даже если сайт закрыт.</p><div class="chips">${[1,2,3,4,5,6,0].map(d=>`<button class="chip ${r.days.includes(d)?"on":""}" data-act="day" data-v="${d}">${dn[d]}</button>`).join("")}</div><label class="f">Время<input type="time" id="rt" value="${r.time}"></label><div class="row"><button class="btn main" data-act="ics">Добавить в календарь телефона</button><button class="btn" data-act="gcal">В Google Календарь</button></div></section>
   <section class="card stack"><h3>Копия прогресса</h3><p class="soft">Прогресс хранится в этом браузере. Перед сменой телефона сохраните копию.</p><div class="row"><button class="btn" data-act="exp">Сохранить копию</button><button class="btn" data-act="imp">Восстановить из копии</button><input type="file" id="impf" hidden accept=".json,.txt,application/json"></div></section>
   <section class="card stack"><h3>Вход</h3>${VIEW?'<p class="soft">Вы смотрите мамин прогресс.</p>':c?(LS("zh-user")?`<p style="margin:0">Вы вошли как <b>${esc(LS("zh-user"))}</b>. Даяна видит ваши занятия, а продолжить можно на любом устройстве.</p><div class="row"><button class="btn" data-go="account">Сменить логин или пароль</button><button class="btn" data-act="out">Выйти</button></div>`:`<p class="soft">Прогресс уходит Даяне сам. Придумайте логин и пароль, чтобы заходить и с других устройств.</p><button class="btn main" data-go="account">Придумать логин и пароль</button>`):`<p class="soft">Войдите, и прогресс будет одинаковым на всех устройствах.</p><button class="btn main" data-go="login">Войти</button>`}</section></div>`,
@@ -488,7 +489,7 @@ function invited(code){ if (VIEW) return sheet(`<h2>Это приглашени�
 PAGES.phon = id => Learn.phon(id);
 PAGES.watch = id => { const l=lessonById(id); lessonShell(0,1,()=>go("home")); Learn.watch(l,()=>go("home")); };
 
-PAGES_MORE(); LAB_PAGES(); GROW_PAGES(); PLUS_PAGES();
+PAGES_MORE(); LAB_PAGES(); GROW_PAGES(); PLUS_PAGES(); PLAY_PAGES();
 
 /* ---------- Запуск ---------- */
 document.addEventListener("visibilitychange",()=>{ if (document.hidden) { const d=dirty; save(); stopAll(); if (d) Sync.push(); } });

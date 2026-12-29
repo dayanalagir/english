@@ -11,23 +11,23 @@ window.SHOP = {
     { id:"skip",  z:3,  name:"Пропуск урока", about:"Урок засчитан, его слова уходят в повторение. Включается на главной", }
   ],
   items: [
-    { id:"cactus",  b:45,  name:"Кактус на окно", at:[262,140,110] },
-    { id:"bowl",    b:40,  name:"Миска Арчи", at:[394,396,110] },
-    { id:"pillow",  b:50,  name:"Подушки на диван", at:[190,220,250] },
-    { id:"toy",     b:60,  name:"Козлик для Арчи", at:[170,384,125] },
-    { id:"lamp",    b:60,  name:"Лампа", at:[328,0,140] },
-    { id:"clock",   b:70,  name:"Часы: tea time", at:[460,68,105] },
-    { id:"rug",     b:70,  name:"Ковёр с узором", at:[80,330,480,150] },
-    { id:"globe",   b:80,  name:"Глобус", need:"shelf", at:[442,112,115] },
-    { id:"lights",  b:80,  name:"Гирлянда", at:[180,0,280] },
-    { id:"curtain", b:90,  name:"Шторы", at:[5,20,360,215] },
-    { id:"pic",     b:100, name:"Картина «Маки»", at:[352,62,145] },
-    { id:"tea",     b:110, name:"Чайный столик", at:[455,340,155] },
-    { id:"photo",   b:120, name:"Портрет Арчуни", at:[530,30,100] },
-    { id:"shelf",   b:140, name:"Книжный шкаф", at:[360,170,235] },
-    { id:"disco",   b:150, name:"Диско-шар", at:[395,0,150] },
-    { id:"rock",    b:170, name:"Скала с водопадом", at:[395,112,245,270] },
-    { id:"parrot",  b:200, name:"Попугай-полиглот", about:"Нажмите на него, и он скажет фразу по-английски", at:[170,180,110] }
+    { id:"cactus",  b:45,  name:"Кактус на окно", at:[275, 166, 89, 67] },
+    { id:"bowl",    b:40,  name:"Миска Арчи", at:[388, 398, 109, 82] },
+    { id:"pillow",  b:50,  name:"Подушки на диван", at:[300, 218, 141, 106] },
+    { id:"toy",     b:60,  name:"Козлик для Арчи", at:[92, 331, 199, 149] },
+    { id:"lamp",    b:60,  name:"Лампа", at:[315, 0, 143, 108] },
+    { id:"clock",   b:70,  name:"Часы: tea time", at:[468, 60, 110, 82] },
+    { id:"rug",     b:70,  name:"Ковёр с узором", at:[10, 18, 616, 462] },
+    { id:"globe",   b:80,  name:"Глобус", need:"shelf", at:[421, 103, 123, 92] },
+    { id:"lights",  b:80,  name:"Гирлянда", at:[0, 0, 640, 480] },
+    { id:"curtain", b:90,  name:"Шторы", at:[0, 5, 502, 376] },
+    { id:"pic",     b:100, name:"Картина «Маки»", at:[350, 48, 139, 104] },
+    { id:"tea",     b:110, name:"Чайный столик", at:[398, 298, 242, 182] },
+    { id:"photo",   b:120, name:"Портрет Арчуни", at:[504, 35, 136, 102] },
+    { id:"shelf",   b:140, name:"Книжный шкаф", at:[307, 142, 333, 250] },
+    { id:"disco",   b:150, name:"Диско-шар", at:[411, 0, 147, 110] },
+    { id:"rock",    b:170, name:"Скала с водопадом", at:[193, 94, 447, 336] },
+    { id:"parrot",  b:200, name:"Попугай-полиглот", about:"Нажмите на него, и он скажет фразу по-английски", at:[70, 177, 208, 156] }
   ],
   colors: [
     ["wall","Стены",[["lav","Лаванда",0],["mint","Мята",40],["peach","Персик",40],["sky","Небо",40],["olive","Олива",60],["wine","Вишня",60],["stripe","В полоску",90],["bloom","В цветочек",90]]],
@@ -37,7 +37,7 @@ window.SHOP = {
   ],
   wear: [["bow","Бабочка",50],["glasses","Очки профессора",70],["bee","Костюм пчёлки",100],["parka","Зимняя парка",150],["crown","Корона",250]],
   tune: [["bags","Чемоданы на крышу",80],["tree","Ёлка на крышу",90]],
-  themes: [["emerald","Сайт в изумрудном",100],["night","Тёмный сайт",100]]
+  themes: [["emerald","Сайт в изумрудном",100]]
 };
 
 const Shop = {
@@ -67,9 +67,9 @@ const Shop = {
     if (T==="help") h=`${this.resting()?`<div class="card"><b>Вы в отпуске до ${ruDate(S.rest)}.</b><br><span class="soft">Друзья сыты, сроки сдвинуты.</span></div>`:""}${S.boost?'<div class="card"><b>Двойные бубочки включены.</b><br><span class="soft">Сработают на следующем новом уроке.</span></div>':""}<div class="goods">${W.help.map(x=>this.card("",x.name,x.about,`${this.n(x.id)?`<span class="have">У вас: ${this.n(x.id)}</span>${x.on?`<button class="btn main" data-act="on" data-id="${x.id}" ${(x.id==="x2"&&S.boost)||(x.id==="rest"&&this.resting())?"disabled":""}>${x.on}</button>`:""}`:""}${this.btn(x,"help",x.id)}`)).join("")}</div>
       <div class="card stack"><h3>Обменник</h3><div class="row"><button class="btn" data-act="ex" ${S.coins.b>=150?"":"disabled"}>150 ${COIN_B} на 1 ${COIN_Z}</button><button class="btn" data-act="ex2" ${S.coins.z?"":"disabled"}>1 ${COIN_Z} на 120 ${COIN_B}</button></div></div>`;
     if (T==="room") h=`<p class="soft">Нажмите на картинку, чтобы примерить вещь в своём кабинете.</p><div class="goods sm">${W.items.map(x=>this.card(`<button class="try" data-act="try" data-id="${x.id}" aria-label="Примерить: ${esc(x.name)}">${this.view({ own:[x.id,...(x.need?[x.need]:[])] },x.at)}</button>`,x.name,x.about||(x.need&&!this.own(x.need)?"Ставится на книжный шкаф":""),this.own(x.id)?`<button class="btn" data-act="hide" data-id="${x.id}">${S.off.includes(x.id)?"Поставить":"Убрать"}</button>`:x.need&&!this.own(x.need)?'<button class="btn" disabled>Сначала шкаф</button>':this.btn(x,"item",x.id))).join("")}</div>`;
-    if (T==="color") h=W.colors.map(([slot,title,list])=>`<h2>${title}</h2><div class="goods sm">${list.map(([v,n,b])=>{ const id=slot+":"+v, on=(S.set[slot]||list[0][0])===v, at={wall:[330,20,250],sofa:[160,226,270],floor:[180,330,200],view:[24,24,322,206]}[slot]; return this.card(`<button class="try" data-act="tryc" data-slot="${slot}" data-id="${v}" aria-label="Примерить: ${title}, ${n}">${this.view({ own:slot==="floor"?[]:slot==="wall"?["pic"]:[], set:{ ...S.set, [slot]:v } },at)}</button>`,n,"",on?'<button class="btn" disabled>Выбрано</button>':!b||this.own(id)?`<button class="btn" data-act="set" data-slot="${slot}" data-id="${v}">Выбрать</button>`:`<button class="btn" data-act="color" data-slot="${slot}" data-id="${v}" ${S.coins.b>=b?"":"disabled"}>${b} ${COIN_B}</button>`); }).join("")}</div>`).join("")+`<h2>Весь сайт</h2><div class="goods sm">${W.themes.map(([v,n,b])=>this.card("",n,"",this.own(v)?`<button class="btn" data-act="theme" data-id="${v}">${S.theme===v?"Выключить":"Включить"}</button>`:this.btn({b},"buytheme",v))).join("")}</div>`;
-    if (T==="pals") h=`<h2>Наряды для Арчи</h2><div class="goods sm">${W.wear.map(([v,n,b])=>this.card(["bee","parka"].includes(v)?`<img class="wimg" src="pals/archie-${v}.jpg" alt="">`:`<div class="shot dogshot" aria-hidden="true"><svg viewBox="-80 -152 160 160">${ART.dog(3,v)}</svg></div>`,n,"",this.own(v)?`<button class="btn" data-act="wear" data-id="${v}">${S.wear===v?"Снять":"Надеть"}</button>`:this.btn({b},"buywear",v))).join("")}</div>
-      <h2>Для Жанреношки</h2><div class="goods sm">${W.tune.map(([v,n,b])=>this.card(this.view({ set:{ ...S.set, car:v } },[70,66,250,154]),n,"",this.own("car:"+v)?`<button class="btn" data-act="tune" data-id="${v}">${S.set.car===v?"Снять":"Поставить"}</button>`:this.btn({b},"buytune",v))).join("")}</div>`;
+    if (T==="color") h=W.colors.map(([slot,title,list])=>`<h2>${title}</h2><div class="goods sm">${list.map(([v,n,b])=>{ const id=slot+":"+v, on=(S.set[slot]||list[0][0])===v, at={wall:[340,20,250],sofa:[98, 158, 390, 292],floor:[180,330,200],view:[36,40,298,178]}[slot]; return this.card(`<button class="try" data-act="tryc" data-slot="${slot}" data-id="${v}" aria-label="Примерить: ${title}, ${n}">${this.view({ own:slot==="floor"?[]:slot==="wall"?["pic"]:[], set:{ ...S.set, [slot]:v } },at)}</button>`,n,"",on?'<button class="btn" disabled>Выбрано</button>':!b||this.own(id)?`<button class="btn" data-act="set" data-slot="${slot}" data-id="${v}">Выбрать</button>`:`<button class="btn" data-act="color" data-slot="${slot}" data-id="${v}" ${S.coins.b>=b?"":"disabled"}>${b} ${COIN_B}</button>`); }).join("")}</div>`).join("")+`<h2>Весь сайт</h2><div class="goods sm">${W.themes.map(([v,n,b])=>this.card("",n,"",this.own(v)?`<button class="btn" data-act="theme" data-id="${v}">${S.theme===v?"Выключить":"Включить"}</button>`:this.btn({b},"buytheme",v))).join("")}</div>`;
+    if (T==="pals") h=`<h2>Наряды для Арчи</h2><div class="goods sm">${W.wear.map(([v,n,b])=>this.card(`<div class="shot dogshot" aria-hidden="true"><svg viewBox="0 -30 360 390">${dogPic(v)}</svg></div>`,n,"",this.own(v)?`<button class="btn" data-act="wear" data-id="${v}">${S.wear===v?"Снять":"Надеть"}</button>`:this.btn({b},"buywear",v))).join("")}</div>
+      <h2>Для Жанреношки</h2><div class="goods sm">${W.tune.map(([v,n,b])=>this.card(this.view({ set:{ ...S.set, car:v } },[96,66,236,150]),n,"",this.own("car:"+v)?`<button class="btn" data-act="tune" data-id="${v}">${S.set.car===v?"Снять":"Поставить"}</button>`:this.btn({b},"buytune",v))).join("")}</div>`;
     if (T==="gift") h=`<p class="soft">Это можно получить и на расстоянии. Жанеттки дают за тесты, созвоны и цель недели.</p><div class="goods">${CFG.coupons.map(c=>this.card("",c.name,c.about,this.btn(c,"cp",c.id))).join("")}</div>${S.coupons.length?`<h2>Мои купоны</h2><div>${S.coupons.map(c=>`<div class="row between dict"><span><b>${esc(c.name)}</b><br><span class="small soft">Куплен ${ruDate(c.d)}</span></span>${c.used?'<span class="soft">Использован</span>':`<button class="btn" data-act="used" data-id="${c.id}">Использован</button>`}</div>`).join("")}</div>`:""}`;
     const re=()=>{ const y=scrollY; this.page(); scrollTo(0,y); }, show=(t)=>sheet(`<h2>${esc(t)}</h2><div class="room" style="margin:1rem 0">${room()}</div><button class="btn main wide" data-act="x">Прекрасно</button>`,{ x(){ closeSheet(); re(); } });
     const buyItem=x=>{ if (this.own(x.id)||!this.pay(x)) return; S.owned.push(x.id); save(); show(x.name+": теперь в кабинете"); };
