@@ -8,7 +8,7 @@ Object.defineProperties(window,{ PART2:{ get:()=>/^b[12]$/.test(S.lvl)||(!S.lvl&
 const GAPS = [1,1,3,7,14,30,60];
 
 /* ---------- Состояние ---------- */
-const fresh = () => ({ v:1, created:dayKey(), goal:CFG.goalPerWeek, mins:CFG.minutes, days:{}, coins:{b:0,z:0}, earned:{b:0,z:0}, lessons:{}, tests:{}, calls:{}, srs:{}, custom:[], notes:[], mist:[], writ:[], spk:{}, exam:null, phon:{}, vid:{}, tr:{}, lvl:"", lab:{}, tasks:[], bingo:null, labLv:"", owned:[], pals:null, sup:{food:0,water:0,fuel:0}, supv:0, wear:"", inv:{}, off:[], set:{}, hwx:{}, boost:false, rest:"", coupons:[], applied:[], msgs:[], weeks:{}, theme:"", fs:21, brk:8, slow:false, remind:{days:[1,3,5],time:"19:00"} });
+const fresh = () => ({ v:1, created:dayKey(), goal:CFG.goalPerWeek, mins:CFG.minutes, days:{}, coins:{b:0,z:0}, earned:{b:0,z:0}, lessons:{}, tests:{}, calls:{}, srs:{}, custom:[], notes:[], mist:[], writ:[], spk:{}, exam:null, phon:{}, vid:{}, tr:{}, lvl:"", lab:{}, tasks:[], bingo:null, labLv:"", owned:[], pals:null, sup:{food:0,water:0,fuel:0}, supv:0, wear:"", inv:{}, off:[], set:{}, gym:{}, asks:[], star:{}, hwx:{}, boost:false, rest:"", coupons:[], applied:[], msgs:[], weeks:{}, theme:"", fs:21, brk:8, slow:false, remind:{days:[1,3,5],time:"19:00"} });
 let S;
 try { S = Object.assign(fresh(), up(JSON.parse(localStorage.getItem(KEY)||"{}"))); } catch(e){ S = fresh(); }
 /* Раньше порции давались и без уроков: убираем лишние */
@@ -109,7 +109,12 @@ function shell(){
 let backFn = null, depth = 0;
 function page(html, acts={}){ backFn = null; depth++; onClick = acts; V.innerHTML = html; scrollTo(0,0); }
 const PAGES = {};
-function go(name, ...a){ clearInterval(Lab.t); clearTimeout(Lab.t2); document.body.dataset.p=name; stopAll(); closeSheet(); Rec.kill(); $("#foot").innerHTML=""; $("#foot").className=""; if (["home","review","dict","cab"].includes(name)) tab = name; leaveLesson(); shell(); PAGES[name](...a); }
+function go(name, ...a){ clearInterval(Lab.t); clearTimeout(Lab.t2); document.body.dataset.p=name; stopAll(); closeSheet(); Rec.kill(); $("#foot").innerHTML=""; $("#foot").className=""; if (["home","review","dict","cab"].includes(name)) tab = name; leaveLesson(); shell(); try { PAGES[name](...a); } catch(e){ console.error(e); oops(name,a,e); } }
+/* Страница не открылась: не молчим, а предлагаем обновить сайт. Прогресс при этом не трогаем */
+async function freshen(){ save(); try { for (const k of await caches.keys()) if (k.startsWith("english-")) await caches.delete(k); } catch(e){} location.reload(); }
+function oops(name, a, e){ page(`<div class="stack"><h1>Страница не открылась</h1><p>Ваш прогресс на месте. Нажмите «Обновить», обычно этого хватает.</p><button class="btn main wide" data-act="re">Обновить</button><button class="btn wide" data-act="ho">К урокам</button><p class="small soft">Если не помогло, пришлите Даяне снимок этого экрана: ${esc(name)}, ${esc(String(e?.message||e).slice(0,140))}</p></div>`,{ re:freshen, ho:()=>go(name==="home"?"review":"home") }); }
+/* Картинка не дошла из-за связи: пробуем ещё три раза */
+document.addEventListener("error",e=>{ const t=e.target, svg=t.tagName==="image", u=svg?t.getAttribute("href"):t.tagName==="IMG"?t.getAttribute("src"):""; if (!/^(room|pics|pals)\//.test(u||"")) return; const n=+(t.dataset.n||0); if (n>2) return; t.dataset.n=n+1; setTimeout(()=>t.setAttribute(svg?"href":"src",u.split("?")[0]+"?r="+(n+1)),1200*(n+1)); },true);
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-say],[data-w],[data-go],[data-tab],[data-act]"); if (!b) return;
   if (b.dataset.say!==undefined) { sayAll.t=null; return void say(b.dataset.say, {m:!!b.dataset.m}); }
