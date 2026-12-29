@@ -1,5 +1,5 @@
 /* Чтобы сайт открывался и без интернета. Меняете файлы на GitHub — обновится само при следующем входе. */
-const C = "english-v17", WAIT = 6000;
+const C = "english-v18", WAIT = 6000;
 self.addEventListener("install", e => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith("english-") && x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {

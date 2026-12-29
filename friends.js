@@ -72,15 +72,18 @@ const sofaFace = sad => `<g class="calm" ${sad?'display="none"':""} fill="none" 
 function room({ own, set, lite=false, full=false, vb="0 0 640 480" }={}){ own ||= lite&&!full ? [] : S.owned.filter(x=>!S.off.includes(x)); set ||= S.set; const o=x=>own.includes(x), M=k=>lite&&!full?3:Pals.mood(k), all=!lite||full;
   const [x0,y0,vw,vh]=vb.split(" ").map(Number), see=b=>b&&b[0]<x0+vw&&b[0]+b[2]>x0&&b[1]<y0+vh&&b[1]+b[3]>y0;
   const im=(k,f=k)=>{ const b=ROOM[k]; return see(b)?`<image href="room/${f}.webp" x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" preserveAspectRatio="none"/>`:""; };
-  const hot=(id,label,art)=>!art?"":lite?`<g>${art}</g>`:`<g class="hot" data-act="pal" data-k="${id}" role="button" tabindex="0" aria-label="${label}"><g>${art}</g></g>`;
+  const hot=(id,label,art)=>!art?"":lite?`<g>${art}</g>`:`<g class="hot" data-k="${id}"><g>${art}</g></g>`;
+  /* Нажатия ловят невидимые области поверх всех слоёв: сами картинки прямоугольные и загораживали бы друг друга */
+  const HIT={ sofa:["Диван","M140 224H432V366H140z"], parrot:["Попугай-полиглот","M146 188H202V322H146z"], ficus:["Фикус Бенжамин","M0 136H128V232H78V382H0z"], car:["Жан Рено","M129 104H312V218H129z"], dog:["Арчи","M282 312H434V480H282z"] };
+  const hits=lite?"":Object.keys(HIT).filter(k=>k!=="parrot"||o(k)).map(k=>`<path class="hit" d="${HIT[k][1]}" data-act="pal" data-k="${k}" role="button" tabindex="0" aria-label="${HIT[k][0]}"/>`).join("");
   const it=k=>o(k)?im(k):"";
   return `<svg viewBox="${vb}" preserveAspectRatio="xMidYMid slice" ${lite?"":'role="group" aria-label="Ваш кабинет"'}><defs><radialGradient id="gLamp"><stop offset="0" stop-color="#FFF6CF" stop-opacity=".95"/><stop offset="1" stop-color="#FFE9A0" stop-opacity="0"/></radialGradient><clipPath id="cWin"><rect x="36" y="40" width="298" height="178"/></clipPath></defs>
   <rect width="640" height="480" fill="#E9E3E6"/>${see([36,40,298,178])?`<g clip-path="url(#cWin)"><image href="room/view-${set.view||"day"}.webp" x="36" y="40" width="298" height="180" preserveAspectRatio="xMidYMid slice"/>${hot("car","Жан Рено",`<g transform="translate(112 126) scale(.27)">${carPic(M("car"),set.car)}</g>`)}</g>`:""}
   ${im("wall","wall-"+(set.wall||"lav"))}${im("floor","floor-"+(set.floor||"oak"))}
   ${it("lights")}${it("curtain")}${it("cactus")}${it("picture")||(o("pic")?im("picture"):"")}${it("clock")}${it("photo")}${it("shelf")}${o("globe")&&(o("shelf")||lite)?im("globe"):""}${it("rock")}${it("rug")}
-  ${see(ROOM.sofa)||see(ROOM["sofa-wine"])?hot("sofa","Диван",im("sofa-"+(set.sofa||"wine"))+(o("pillow")?im("pillow"):"")+sofaFace(M("sofa")<3)):""}
+  ${see(ROOM.sofa)||see(ROOM["sofa-wine"])?im("sofa-"+(set.sofa||"wine"))+(o("pillow")?im("pillow"):"")+hot("sofa","Диван",sofaFace(M("sofa")<3)):""}
   ${o("parrot")?hot("parrot","Попугай-полиглот",im("parrot")):""}
-  ${all?hot("ficus","Фикус Бенжамин",im("ficus"+M("ficus"))):""}${it("table")||(o("tea")?im("table"):"")}${it("lamp")}${it("disco")}${o("disco")?`<g class="disco">${[[60,70],[210,250],[330,150],[420,120],[540,200],[600,60],[120,360],[380,390],[560,410],[250,440]].map((p,i)=>`<ellipse cx="${p[0]}" cy="${p[1]}" rx="9" ry="7" fill="${["#fff","#FFD9EC","#D6F0FF"][i%3]}" opacity=".26"/>`).join("")}</g>`:""}
+  ${all?im("ficus"+M("ficus"),"ficus"+M("ficus")+"s")+hot("ficus","Фикус Бенжамин",im("ficus"+M("ficus"),"ficus"+M("ficus")+"p")):""}${it("table")||(o("tea")?im("table"):"")}${it("lamp")}${it("disco")}${o("disco")?`<g class="disco">${[[60,70],[210,250],[330,150],[420,120],[540,200],[600,60],[120,360],[380,390],[560,410],[250,440]].map((p,i)=>`<ellipse cx="${p[0]}" cy="${p[1]}" rx="9" ry="7" fill="${["#fff","#FFD9EC","#D6F0FF"][i%3]}" opacity=".26"/>`).join("")}</g>`:""}
   ${it("goat")||(o("toy")?im("goat"):"")}${it("bowl")}
-  ${all?hot("dog","Арчи",`<g transform="translate(${S.wear==="bee"?"268 306":"270 306"}) scale(.485)">${dogPic(S.wear,M("dog")<2)}</g>`):""}</svg>`; }
-document.addEventListener("keydown", e => { if ((e.key==="Enter"||e.key===" ") && e.target.matches?.(".hot")) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click",{bubbles:true})); } });
+  ${all?hot("dog","Арчи",`<g transform="translate(${S.wear==="bee"?"268 306":"270 306"}) scale(.485)">${dogPic(S.wear,M("dog")<2)}</g>`):""}${hits}</svg>`; }
+document.addEventListener("keydown", e => { if ((e.key==="Enter"||e.key===" ") && e.target.matches?.(".hit")) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click",{bubbles:true})); } });

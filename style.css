@@ -304,3 +304,4 @@ input.ln,textarea.ln{width:100%;background:transparent;border:0;border-bottom:1.
 /* Крупный шрифт на узком телефоне: шапка всегда помещается */
 .purse{font-size:min(1em,4.7vw);gap:min(.9rem,3vw)}.lhead .time{font-size:min(1em,4.7vw);white-space:nowrap}.lhead>div{gap:min(.7rem,2.2vw)}.brand{min-width:0}.top{gap:min(.6rem,2vw)}.segs{min-width:0;flex:1 1 0;overflow:hidden}.qscene{overflow:hidden}
 .pals .row>span,.cabtalk .row>span{min-width:0}.row>span[lang]{min-width:0;flex:1 1 0;overflow-wrap:anywhere}
+.room image{pointer-events:none}.hit{fill:transparent;pointer-events:all;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}.hit:focus-visible{stroke:var(--gold);stroke-width:3}
