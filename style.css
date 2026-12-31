@@ -305,3 +305,16 @@ input.ln,textarea.ln{width:100%;background:transparent;border:0;border-bottom:1.
 .purse{font-size:min(1em,4.7vw);gap:min(.9rem,3vw)}.lhead .time{font-size:min(1em,4.7vw);white-space:nowrap}.lhead>div{gap:min(.7rem,2.2vw)}.brand{min-width:0}.top{gap:min(.6rem,2vw)}.segs{min-width:0;flex:1 1 0;overflow:hidden}.qscene{overflow:hidden}
 .pals .row>span,.cabtalk .row>span{min-width:0}.row>span[lang]{min-width:0;flex:1 1 0;overflow-wrap:anywhere}
 .room image{pointer-events:none}.hit{fill:transparent;pointer-events:all;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}.hit:focus-visible{stroke:var(--gold);stroke-width:3}
+
+/* Школа, диктанты, созвоны */
+.ckl{display:flex;gap:.7rem;align-items:flex-start;padding:.55rem 0;cursor:pointer}.ckl input,.ckq{width:1.5rem;height:1.5rem;accent-color:var(--main);flex:none;margin:.1rem 0 0}.ckq{margin-left:auto}.line .ckq+*{margin:0}
+.dkr{line-height:2.1}.dkp{border:2px solid var(--gold);border-radius:7px;padding:0 .3em}.dkm{text-decoration:underline wavy var(--gold);text-underline-offset:4px;text-decoration-thickness:2px}.dkb.on{background:var(--main);color:var(--on)}
+.clb{display:inline-block;font-weight:600;border-radius:99px;padding:.3rem .9rem;background:var(--tint)}.clb.done{background:var(--ok-bg);color:var(--ok)}.clb.plan{background:var(--main);color:var(--on)}.clb.miss,.clb.cancel{background:var(--bad-bg);color:var(--bad)}
+[hidden]{display:none!important}input[type=datetime-local]{min-height:52px;border:2px solid var(--line);border-radius:14px;background:var(--card);padding:.4rem .8rem;width:100%;max-width:100%}
+.clx{margin-top:.7rem}.clx summary{cursor:pointer}.clx h3{margin:1.1rem 0 .4rem}.menu button>b{min-width:0;overflow-wrap:anywhere}
+/* Сезонное оформление */
+.decob{overflow:hidden;max-width:980px;margin:-.35rem auto 0;pointer-events:none;height:clamp(66px,12vw,130px);display:flex;justify-content:center}.decob:empty{display:none}.decob img{width:max(100%,470px);max-width:none;height:auto;flex:none;align-self:flex-start}.decob[data-t=hall] img{align-self:flex-end}
+#deco{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1}#deco i{position:absolute;top:-60px;animation:dfall linear infinite;color:#9DB4D6;opacity:.55}#deco b{display:block;animation:dsway ease-in-out infinite alternate}#deco img,#deco svg{width:100%;height:auto;display:block}
+[data-deco=hall] #deco i{color:#4A2A5E}.inlesson~#deco,.inlesson #deco{display:none}
+@keyframes dfall{to{transform:translateY(calc(100vh + 130px))}}@keyframes dsway{from{transform:translateX(-14px) rotate(-22deg)}to{transform:translateX(16px) rotate(26deg)}}
+@media print{#deco,.decob{display:none}}

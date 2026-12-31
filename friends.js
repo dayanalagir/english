@@ -85,5 +85,5 @@ function room({ own, set, lite=false, full=false, vb="0 0 640 480" }={}){ own ||
   ${o("parrot")?hot("parrot","Попугай-полиглот",im("parrot")):""}
   ${all?im("ficus"+M("ficus"),"ficus"+M("ficus")+"s")+hot("ficus","Фикус Бенжамин",im("ficus"+M("ficus"),"ficus"+M("ficus")+"p")):""}${it("table")||(o("tea")?im("table"):"")}${it("lamp")}${it("disco")}${o("disco")?`<g class="disco">${[[60,70],[210,250],[330,150],[420,120],[540,200],[600,60],[120,360],[380,390],[560,410],[250,440]].map((p,i)=>`<ellipse cx="${p[0]}" cy="${p[1]}" rx="9" ry="7" fill="${["#fff","#FFD9EC","#D6F0FF"][i%3]}" opacity=".26"/>`).join("")}</g>`:""}
   ${it("goat")||(o("toy")?im("goat"):"")}${it("bowl")}
-  ${all?hot("dog","Арчи",`<g transform="translate(${S.wear==="bee"?"268 306":"270 306"}) scale(.485)">${dogPic(S.wear,M("dog")<2)}</g>`):""}${hits}</svg>`; }
+  ${all?hot("dog","Арчи",`<g transform="translate(${S.wear==="bee"?"268 306":"270 306"}) scale(.485)">${dogPic(S.wear,M("dog")<2)}</g>`):""}${lite?"":window.Deco?.room()||""}${hits}</svg>`; }
 document.addEventListener("keydown", e => { if ((e.key==="Enter"||e.key===" ") && e.target.matches?.(".hit")) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click",{bubbles:true})); } });
